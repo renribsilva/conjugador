@@ -13,7 +13,7 @@ const linkProps = {
 export default function Footer() {
   return (
     <footer className={styles.footer}>
-      <span>© {currentYear} MIT</span>
+      <span>© {currentYear} GNUv3</span>
       <span> | </span>
       <span>
         criado com:{" "}
