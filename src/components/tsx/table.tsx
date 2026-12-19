@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import styles from "./components.module.css";
-import { nw } from "../../lib/ssr/normalizeVerb";
+import { nw } from "gules";
 import { Conjugation } from "../../types";
 
 const pronouns = {
@@ -329,13 +329,13 @@ export default function Table({
           <span>
             {Array.isArray(conjugations.inf.p3)
               ? conjugations.inf.p3
-                  .filter((item) => item !== null)
-                  .map((item) =>
-                    isSeActive && item !== "---" ? `${nw(item)}-se` : nw(item),
-                  )
-                  .join(" / ")
+                .filter((item) => item !== null)
+                .map((item) =>
+                  isSeActive && item !== "---" ? `${nw(item)}-se` : nw(item),
+                )
+                .join(" / ")
               : nw(conjugations.inf.p3[0]) +
-                (isSeActive && conjugations.inf.p3[0] !== "---" ? "-se" : "")}
+              (isSeActive && conjugations.inf.p3[0] !== "---" ? "-se" : "")}
           </span>
         </div>
         <div>
@@ -343,13 +343,13 @@ export default function Table({
           <span>
             {Array.isArray(conjugations.gd.n)
               ? conjugations.gd.n
-                  .filter((item) => item !== null)
-                  .map((item) =>
-                    isSeActive && item !== "---" ? `${nw(item)}-se` : nw(item),
-                  )
-                  .join(" / ")
+                .filter((item) => item !== null)
+                .map((item) =>
+                  isSeActive && item !== "---" ? `${nw(item)}-se` : nw(item),
+                )
+                .join(" / ")
               : nw(conjugations.gd.n[0]) +
-                (isSeActive && conjugations.inf.p3[0] !== "---" ? "-se" : "")}
+              (isSeActive && conjugations.inf.p3[0] !== "---" ? "-se" : "")}
           </span>
         </div>
         <div>
@@ -357,13 +357,13 @@ export default function Table({
           <span>
             {Array.isArray(conjugations.pa.n)
               ? conjugations.pa.n
-                  .filter((item) => item !== null)
-                  .map((item) =>
-                    isSeActive && item !== "---" ? `se ${nw(item)}` : nw(item),
-                  )
-                  .join(" / ")
+                .filter((item) => item !== null)
+                .map((item) =>
+                  isSeActive && item !== "---" ? `se ${nw(item)}` : nw(item),
+                )
+                .join(" / ")
               : (isSeActive && conjugations.inf.p3[0] !== "---" ? "se " : "") +
-                nw(conjugations.pa.n[0])}
+              nw(conjugations.pa.n[0])}
           </span>
         </div>
       </div>
@@ -372,9 +372,8 @@ export default function Table({
           {["ela", "elu", "ele"].map((pronoun) => (
             <button
               key={pronoun}
-              className={`${styles.table_tabs_pronouns_button} ${
-                activePronoun === pronoun ? styles.active : styles.inactive
-              }`}
+              className={`${styles.table_tabs_pronouns_button} ${activePronoun === pronoun ? styles.active : styles.inactive
+                }`}
               onClick={() => handlePronounClick(pronoun)}
             >
               {pronoun}
@@ -383,9 +382,8 @@ export default function Table({
         </div>
         <div className={styles.table_tabs_se_container}>
           <button
-            className={`${styles.table_tabs_se_button} ${
-              isSeActive ? styles.active : styles.inactive
-            }`}
+            className={`${styles.table_tabs_se_button} ${isSeActive ? styles.active : styles.inactive
+              }`}
             onClick={() => {
               handleSeClick();
             }}
@@ -397,9 +395,8 @@ export default function Table({
       {isMultiple && (
         <div className={styles.table_tabs_mult_container}>
           <button
-            className={`${styles.table_tabs_mult_button} ${
-              canonicalType === "canonical1" ? styles.active : styles.inactive
-            }`}
+            className={`${styles.table_tabs_mult_button} ${canonicalType === "canonical1" ? styles.active : styles.inactive
+              }`}
             onClick={() => {
               handleCanonicalClick();
             }}
@@ -407,9 +404,8 @@ export default function Table({
             conj 1
           </button>
           <button
-            className={`${styles.table_tabs_mult_button} ${
-              canonicalType === "canonical2" ? styles.active : styles.inactive
-            }`}
+            className={`${styles.table_tabs_mult_button} ${canonicalType === "canonical2" ? styles.active : styles.inactive
+              }`}
             onClick={() => {
               handleCanonicalClick();
             }}

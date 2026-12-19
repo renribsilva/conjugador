@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { flowTypes } from "../types";
 import { initialFlow } from "./initalFlow";
-import { ni } from "../lib/ssr/normalizeVerb";
+import { ni } from "gules";
 
 export const useFlowOfReact = () => {
   const [state, setState] = useState<flowTypes>(initialFlow);

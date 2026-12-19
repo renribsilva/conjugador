@@ -6,7 +6,7 @@ import Footer from "../components/tsx/footer";
 import Socials from "../components/tsx/socials";
 import Theme from "../components/tsx/theme";
 import Button from "../components/tsx/button";
-import { nw } from "../lib/ssr/normalizeVerb";
+import { nw } from "gules";
 import postReqVerbByAPI from "../lib/csr/postReqVerbByAPI";
 import ProgressBar from "../components/tsx/progress";
 import Sorry from "../components/mdx/Sorry.mdx";
@@ -258,15 +258,14 @@ const Index = () => {
                 <div className={styles.index_tabs_button}>
                   <button
                     onClick={handleHome}
-                    className={`${styles.index_tabs_button} ${
-                      activeTab === "home" &&
+                    className={`${styles.index_tabs_button} ${activeTab === "home" &&
                       state.conjugations === null &&
                       !state.showButton &&
                       !state.loading &&
                       state.showHome
-                        ? styles.active
-                        : styles.inactive
-                    }`}
+                      ? styles.active
+                      : styles.inactive
+                      }`}
                     disabled={state.loading === true}
                   >
                     início
@@ -275,15 +274,14 @@ const Index = () => {
                 <div className={styles.index_tabs_button}>
                   <button
                     onClick={handleStatistic}
-                    className={`${styles.index_tabs_button} ${
-                      activeTab === "statistic" &&
+                    className={`${styles.index_tabs_button} ${activeTab === "statistic" &&
                       state.conjugations === null &&
                       !state.showButton &&
                       !state.loading &&
                       state.showStatistic
-                        ? styles.active
-                        : styles.inactive
-                    }`}
+                      ? styles.active
+                      : styles.inactive
+                      }`}
                     disabled={state.loading === true}
                   >
                     dados
@@ -292,15 +290,14 @@ const Index = () => {
                 <div className={styles.index_tabs_button}>
                   <button
                     onClick={handleSobre}
-                    className={`${styles.index_tabs_button} ${
-                      activeTab === "sobre" &&
+                    className={`${styles.index_tabs_button} ${activeTab === "sobre" &&
                       state.conjugations === null &&
                       !state.showButton &&
                       !state.loading &&
                       state.showSobre
-                        ? styles.active
-                        : styles.inactive
-                    }`}
+                      ? styles.active
+                      : styles.inactive
+                      }`}
                     disabled={state.loading === true}
                   >
                     sobre

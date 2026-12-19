@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { processVerb } from "../../../lib/ssr/isValidVerbProcess";
-import { loadAllVerbObject } from "../../../lib/ssr/jsonLoad";
+import { processVerb } from "gules";
 
 export async function GET(request: Request) {
   try {
@@ -13,24 +12,16 @@ export async function GET(request: Request) {
           error:
             'Entrada inválida: "verb" é obrigatório e deve ser uma string.',
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const allVerbJson = await loadAllVerbObject();
-    if (!allVerbJson) {
-      return NextResponse.json(
-        { error: "Erro ao carregar os dados necessários." },
-        { status: 500 }
-      );
-    }
-
-    const result = await processVerb(verb, allVerbJson);
+    const result = await processVerb(verb);
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
     return NextResponse.json(
       { error: "Erro interno no servidor." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

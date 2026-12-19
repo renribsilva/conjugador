@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
-import { loadAllVerbObject } from "../../../lib/ssr/jsonLoad";
-import { conjugateVerb } from "../../../lib/ssr/conjugateVerb";
-import { ni } from "../../../lib/ssr/normalizeVerb";
+import { conjugateVerb } from "gules";
 
 export async function GET(request: Request) {
   try {
-    // Captura os parâmetros de busca da URL (ex: /api/conjVerb?verb=amar)
     const { searchParams } = new URL(request.url);
     const verb = searchParams.get("verb");
 
@@ -19,15 +16,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const allVerbJson = await loadAllVerbObject();
-    if (!allVerbJson) {
-      return NextResponse.json(
-        { error: "Erro ao carregar os dados necessários." },
-        { status: 500 },
-      );
-    }
-
-    const conjugations = await conjugateVerb(ni(verb) as string, allVerbJson);
+    const conjugations = await conjugateVerb(verb);
     return NextResponse.json(conjugations, { status: 200 });
   } catch (error: any) {
     return NextResponse.json(

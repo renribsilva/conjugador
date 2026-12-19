@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { loadAllVerbObject } from "../../../lib/ssr/jsonLoad";
-import { getSimilarVerbs } from "../../../lib/ssr/getSimilarWords";
+import { getSimilarVerbs } from "gules";
 
 export async function GET(request: Request) {
   try {
@@ -17,15 +16,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const allVerbJson = await loadAllVerbObject();
-    if (!allVerbJson) {
-      return NextResponse.json(
-        { error: "Erro ao carregar os dados necessários." },
-        { status: 500 },
-      );
-    }
-
-    const result = await getSimilarVerbs(verb, allVerbJson);
+    const result = await getSimilarVerbs(verb);
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
     return NextResponse.json(
