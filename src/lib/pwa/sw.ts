@@ -9,6 +9,7 @@ import {
   processVerb,
   conjugateVerb,
   getSimilarVerbs,
+  getOfflineData,
 } from "gules";
 
 class isValidVerb extends Strategy {
@@ -166,6 +167,19 @@ const serwist = new Serwist({
     },
     ...defaultCache,
   ],
+});
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        await getOfflineData();
+      } catch (error) {
+        console.error("[Service Worker] Falha ao carregar dados do Gules:", error);
+        throw error;
+      }
+    })(),
+  );
 });
 
 serwist.addEventListeners();
