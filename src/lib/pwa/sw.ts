@@ -10,97 +10,124 @@ import {
   conjugateVerb,
   getSimilarVerbs,
   getOfflineData,
+  type OfflineData,
 } from "gules";
+
+const CACHE_OFFLINE_DATA = "verbs-cache";
+const OFFLINE_DATA_URL = new URL(
+  "/gules/offline-data",
+  self.location.origin,
+).href;
+
+async function getCachedOfflineData(): Promise<OfflineData | null> {
+  try {
+    const cache = await caches.open(CACHE_OFFLINE_DATA);
+    const response = await cache.match(OFFLINE_DATA_URL);
+
+    if (!response) return null;
+
+    return (await response.json()) as OfflineData;
+  } catch (error) {
+    console.error(
+      "[Service Worker] Falha ao recuperar dados offline:",
+      error,
+    );
+
+    return null;
+  }
+}
+
+async function fetchFallback(
+  request: Request,
+  handler: StrategyHandler,
+  fallback: unknown,
+): Promise<Response> {
+  try {
+    const response = await handler.fetch(request);
+
+    if (response.ok) return response;
+  } catch {
+    // A requisição de rede falhou.
+  }
+
+  return new Response(JSON.stringify(fallback), {
+    status: 503,
+    headers: { "Content-Type": "application/json" },
+  });
+}
 
 class isValidVerb extends Strategy {
   async _handle(request: Request, handler: StrategyHandler) {
+    const fallback = {
+      originalVerb: null,
+      variationVerb: null,
+    };
+
     try {
       const url = new URL(request.url);
       const verb = url.searchParams.get("verb");
 
       if (!verb) {
-        return new Response(
-          JSON.stringify({ originalVerb: null, variationVerb: null }),
-          {
-            headers: { "Content-Type": "application/json" },
-            status: 200,
-          },
-        );
-      }
-
-      const result = await processVerb(verb);
-
-      return new Response(JSON.stringify(result), {
-        headers: { "Content-Type": "application/json" },
-        status: 200,
-      });
-    } catch {
-      const response = await handler.fetch(request);
-
-      if (response.ok) {
-        return response;
-      }
-
-      return new Response(
-        JSON.stringify({ originalVerb: null, variationVerb: null }),
-        {
-          status: 503,
+        return new Response(JSON.stringify(fallback), {
           headers: { "Content-Type": "application/json" },
-        },
-      );
+          status: 200,
+        });
+      }
+
+      const data = await getCachedOfflineData();
+
+      if (data) {
+        const result = await processVerb(verb, data);
+
+        return new Response(JSON.stringify(result), {
+          headers: { "Content-Type": "application/json" },
+          status: 200,
+        });
+      }
+    } catch {
+      return fetchFallback(request, handler, fallback);
     }
+
+    return fetchFallback(request, handler, fallback);
   }
 }
 
 class conjVerb extends Strategy {
   async _handle(request: Request, handler: StrategyHandler) {
+    const fallback = {
+      model: null,
+      only_reflexive: null,
+      multiple_conj: null,
+      canonical1: null,
+      canonical2: null,
+    };
+
     try {
       const url = new URL(request.url);
       const verb = url.searchParams.get("verb");
 
       if (!verb) {
-        return new Response(
-          JSON.stringify({
-            model: null,
-            only_reflexive: null,
-            multiple_conj: null,
-            canonical1: null,
-            canonical2: null,
-          }),
-          {
-            headers: { "Content-Type": "application/json" },
-            status: 200,
-          },
-        );
-      }
-
-      const result = await conjugateVerb(verb);
-
-      return new Response(JSON.stringify(result), {
-        headers: { "Content-Type": "application/json" },
-        status: 200,
-      });
-    } catch {
-      const response = await handler.fetch(request);
-
-      if (response.ok) {
-        return response;
-      }
-
-      return new Response(
-        JSON.stringify({
-          model: null,
-          only_reflexive: null,
-          multiple_conj: null,
-          canonical1: null,
-          canonical2: null,
-        }),
-        {
-          status: 503,
+        return new Response(JSON.stringify(fallback), {
           headers: { "Content-Type": "application/json" },
-        },
-      );
+          status: 200,
+        });
+      }
+
+      const data = await getCachedOfflineData();
+
+      if (data) {
+        const result = await conjugateVerb(verb, data);
+
+        return new Response(JSON.stringify(result), {
+          headers: { "Content-Type": "application/json" },
+          status: 200,
+        });
+      }
+    } catch {
+      return fetchFallback(request, handler, fallback);
     }
+
+    return fetchFallback(request, handler, fallback);
   }
 }
 
@@ -117,24 +144,21 @@ class similarWords extends Strategy {
         });
       }
 
-      const result = await getSimilarVerbs(verb);
+      const data = await getCachedOfflineData();
 
-      return new Response(JSON.stringify(result), {
-        headers: { "Content-Type": "application/json" },
-        status: 200,
-      });
-    } catch {
-      const response = await handler.fetch(request);
+      if (data) {
+        const result = await getSimilarVerbs(verb, data);
 
-      if (response.ok) {
-        return response;
+        return new Response(JSON.stringify(result), {
+          headers: { "Content-Type": "application/json" },
+          status: 200,
+        });
       }
-
-      return new Response(JSON.stringify(null), {
-        status: 503,
-        headers: { "Content-Type": "application/json" },
-      });
+    } catch {
+      return fetchFallback(request, handler, null);
     }
+
+    return fetchFallback(request, handler, null);
   }
 }
 
@@ -173,9 +197,23 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       try {
-        await getOfflineData();
+        const data = await getOfflineData();
+        const cache = await caches.open(CACHE_OFFLINE_DATA);
+
+        await cache.put(
+          OFFLINE_DATA_URL,
+          new Response(JSON.stringify(data), {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }),
+        );
       } catch (error) {
-        console.error("[Service Worker] Falha ao carregar dados do Gules:", error);
+        console.error(
+          "[Service Worker] Falha ao persistir dados offline do Gules:",
+          error,
+        );
+
         throw error;
       }
     })(),
