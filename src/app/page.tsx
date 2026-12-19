@@ -22,6 +22,7 @@ import SobreErros from "../components/mdx/SobreErros.mdx";
 import NoteRefList from "../components/tsx/references";
 import styles from "./page.module.css";
 import { useFlowOfReact } from "../hooks/useFlowOfReact";
+import clsx from "clsx";
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState("home");
@@ -62,10 +63,13 @@ const Index = () => {
     });
   };
 
-  const handleVerbClick = (verb: string) => {
+  const handleVerbClick = (
+    verb: string,
+    processedInput: string = verb,
+  ) => {
     setState({
       ...state,
-      inputValue: verb,
+      inputValue: processedInput,
       inputReq: verb,
       goThrough: true,
       enter: true,
@@ -217,10 +221,6 @@ const Index = () => {
     return null;
   }
 
-  // console.log("currente:", currentProgress)
-  // console.log("progress:", state.progress)
-  // console.log(state.progress)
-
   return (
     <div className={styles.index}>
       {/* header */}
@@ -258,14 +258,16 @@ const Index = () => {
                 <div className={styles.index_tabs_button}>
                   <button
                     onClick={handleHome}
-                    className={`${styles.index_tabs_button} ${activeTab === "home" &&
-                      state.conjugations === null &&
-                      !state.showButton &&
-                      !state.loading &&
-                      state.showHome
-                      ? styles.active
-                      : styles.inactive
-                      }`}
+                    className={clsx(
+                      styles.index_tabs_button,
+                      activeTab === "home" &&
+                        state.conjugations === null &&
+                        !state.showButton &&
+                        !state.loading &&
+                        state.showHome
+                        ? styles.active
+                        : styles.inactive,
+                    )}
                     disabled={state.loading === true}
                   >
                     início
@@ -274,14 +276,16 @@ const Index = () => {
                 <div className={styles.index_tabs_button}>
                   <button
                     onClick={handleStatistic}
-                    className={`${styles.index_tabs_button} ${activeTab === "statistic" &&
-                      state.conjugations === null &&
-                      !state.showButton &&
-                      !state.loading &&
-                      state.showStatistic
-                      ? styles.active
-                      : styles.inactive
-                      }`}
+                    className={clsx(
+                      styles.index_tabs_button,
+                      activeTab === "statistic" &&
+                        state.conjugations === null &&
+                        !state.showButton &&
+                        !state.loading &&
+                        state.showStatistic
+                        ? styles.active
+                        : styles.inactive,
+                    )}
                     disabled={state.loading === true}
                   >
                     dados
@@ -290,14 +294,16 @@ const Index = () => {
                 <div className={styles.index_tabs_button}>
                   <button
                     onClick={handleSobre}
-                    className={`${styles.index_tabs_button} ${activeTab === "sobre" &&
-                      state.conjugations === null &&
-                      !state.showButton &&
-                      !state.loading &&
-                      state.showSobre
-                      ? styles.active
-                      : styles.inactive
-                      }`}
+                    className={clsx(
+                      styles.index_tabs_button,
+                      activeTab === "sobre" &&
+                        state.conjugations === null &&
+                        !state.showButton &&
+                        !state.loading &&
+                        state.showSobre
+                        ? styles.active
+                        : styles.inactive,
+                    )}
                     disabled={state.loading === true}
                   >
                     sobre
@@ -321,11 +327,7 @@ const Index = () => {
           </div>
           <div className={styles.subpanel}>
             <div className={styles.loading}>
-              {state.loading && (
-                <>
-                  <p>aguarde...</p>
-                </>
-              )}
+              {state.loading && <p>aguarde...</p>}
             </div>
             <Suspense fallback={null}>
               {state.showHome && !state.showSobre && !state.showStatistic && (
@@ -382,19 +384,15 @@ const Index = () => {
                             </span>
                             {state.foundVerb && (
                               <>
-                                <>
-                                  <span>
-                                    {" "}
-                                    Mas encontramos o verbo <span></span>
-                                    <strong>
-                                      &apos;{state.foundVerb}&apos;
-                                    </strong>
-                                  </span>
-                                  <span>
-                                    , que você pode conjugar clicando no botão
-                                    abaixo:
-                                  </span>
-                                </>
+                                <span>
+                                  {" "}
+                                  Mas encontramos o verbo{" "}
+                                  <strong>&apos;{state.foundVerb}&apos;</strong>
+                                </span>
+                                <span>
+                                  , que você pode conjugar clicando no botão
+                                  abaixo:
+                                </span>
                                 <div className={styles.punctButton}>
                                   <Button
                                     ref={buttonRef}
@@ -461,9 +459,7 @@ const Index = () => {
                                   <Button
                                     key={index}
                                     ref={buttonRef}
-                                    onClick={() => {
-                                      handleVerbClick(verb);
-                                    }}
+                                    onClick={() => handleVerbClick(verb)}
                                   >
                                     {verb}
                                   </Button>
@@ -504,9 +500,7 @@ const Index = () => {
                                     <li key={index}>
                                       <Button
                                         ref={buttonRef}
-                                        onClick={() => {
-                                          handleVerbClick(verb);
-                                        }}
+                                        onClick={() => handleVerbClick(verb)}
                                       >
                                         {verb}
                                       </Button>
@@ -551,9 +545,13 @@ const Index = () => {
                               <div>
                                 <Button
                                   ref={buttonRef}
-                                  onClick={() => {
-                                    handleVerbClick(state.foundVerb as string);
-                                  }}
+                                  onClick={() =>
+                                    handleVerbClick(
+                                      state.foundVerb as string,
+                                      state.varProcessedInput ??
+                                      (state.foundVerb as string),
+                                    )
+                                  }
                                 >
                                   {state.foundVerb}
                                 </Button>
@@ -569,7 +567,9 @@ const Index = () => {
                         {state.varForcedVerb && state.similar !== null && (
                           <div className={styles.lascou}>
                             <div className={styles.lascou_main}>
-                              <h2>{eita}</h2>
+                              <h2>
+                                <span>{eita}</span>
+                              </h2>
                               <p>
                                 <span>[err 14] </span>
                                 <span>
@@ -585,9 +585,7 @@ const Index = () => {
                                     <li key={index}>
                                       <Button
                                         ref={buttonRef}
-                                        onClick={() => {
-                                          handleVerbClick(verb);
-                                        }}
+                                        onClick={() => handleVerbClick(verb)}
                                       >
                                         {verb}
                                       </Button>
@@ -638,9 +636,13 @@ const Index = () => {
                               <div>
                                 <Button
                                   ref={buttonRef}
-                                  onClick={() => {
-                                    handleVerbClick(state.foundVerb as string);
-                                  }}
+                                  onClick={() =>
+                                    handleVerbClick(
+                                      state.foundVerb as string,
+                                      state.varProcessedInput ??
+                                      (state.foundVerb as string),
+                                    )
+                                  }
                                 >
                                   {state.foundVerb}
                                 </Button>
@@ -682,9 +684,7 @@ const Index = () => {
                                     <li key={index}>
                                       <Button
                                         ref={buttonRef}
-                                        onClick={() => {
-                                          handleVerbClick(verb);
-                                        }}
+                                        onClick={() => handleVerbClick(verb)}
                                       >
                                         {verb}
                                       </Button>
@@ -731,9 +731,13 @@ const Index = () => {
                               <div>
                                 <Button
                                   ref={buttonRef}
-                                  onClick={() => {
-                                    handleVerbClick(state.foundVerb as string);
-                                  }}
+                                  onClick={() =>
+                                    handleVerbClick(
+                                      state.foundVerb as string,
+                                      state.varProcessedInput ??
+                                      (state.foundVerb as string),
+                                    )
+                                  }
                                 >
                                   {state.foundVerb}
                                 </Button>
@@ -765,9 +769,7 @@ const Index = () => {
                                     <li key={index}>
                                       <Button
                                         ref={buttonRef}
-                                        onClick={() => {
-                                          handleVerbClick(verb);
-                                        }}
+                                        onClick={() => handleVerbClick(verb)}
                                       >
                                         {verb}
                                       </Button>

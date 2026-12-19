@@ -18,7 +18,7 @@ export async function GET(request: Request) {
 
     const result = await processVerb(verb);
     return NextResponse.json(result, { status: 200 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "Erro interno no servidor." },
       { status: 500 },

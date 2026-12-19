@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     `;
 
     return NextResponse.json({ post: true }, { status: 200 });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ post: false }, { status: 200 });
   }
 }

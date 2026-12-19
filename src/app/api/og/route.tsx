@@ -129,7 +129,6 @@ export async function GET() {
               fontWeight: 900,
             }}
           >
-            //
           </span>
           <span
             style={{
@@ -149,7 +148,7 @@ export async function GET() {
         height: 630,
       },
     );
-  } catch (e: any) {
+  } catch (e) {
     console.error(e);
     return new Response(`Failed to generate the image: ${e.message}`, {
       status: 500,

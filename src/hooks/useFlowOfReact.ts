@@ -344,7 +344,7 @@ export const useFlowOfReact = () => {
 
       updateProgress(75);
 
-      const conjData = await conjVerbByAPI(ni(findedWord));
+      const conjData = await conjVerbByAPI(varProcessedInput!);
       // console.log("resposta de conVerbByAPI no flow:", conjData)
       const propsOfWord = conjData.propOfVerb;
       const conjugations = conjData.conjugations;

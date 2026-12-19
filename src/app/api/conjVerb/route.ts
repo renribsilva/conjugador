@@ -18,7 +18,7 @@ export async function GET(request: Request) {
 
     const conjugations = await conjugateVerb(verb);
     return NextResponse.json(conjugations, { status: 200 });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
       { error: "Erro interno no servidor." },
       { status: 500 },
