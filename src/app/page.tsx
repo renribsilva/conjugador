@@ -861,7 +861,9 @@ const Index = () => {
                     </div>
                     <Table
                       conj={state.conjugations}
-                      canonical={state.canonical}
+                      canonical={
+                        state.canonical === "canonical2" ? "canonical2" : "canonical1"
+                      }
                     />
                     <div className={styles.warning}>
                       <strong>Aviso:</strong>
