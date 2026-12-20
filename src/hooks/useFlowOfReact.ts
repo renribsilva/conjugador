@@ -408,67 +408,67 @@ export const useFlowOfReact = () => {
     return;
   };
 
-  const dependencies = [state.showConjugations];
-
-  useEffect(() => {
-    if (!state.showConjugations) return;
-
-    const data = {
-      A_INPUT: {
-        inputReq: state.inputReq,
-      },
-      B_VALIDAÇÃO_DO_VERBO: {
-        result: state.result,
-        foundVerb: state.foundVerb,
-        similar: state.similar,
-        punct: state.punct,
-        variations: {
-          varHasVariations: state.varHasVariations,
-          varProcessedInput: state.varProcessedInput,
-          varForcedVerb: state.varForcedVerb,
-          varPrefixFounded: state.varPrefixFounded,
-          varMatchingAfixo: state.varMatchingAfixo,
-          varConector: state.varConector,
-          varOriginalInput: state.varOriginalInput,
-        },
-      },
-      C_OUTPUT: {
-        conjugations: state.conjugations,
-        propsOfVerb: {
-          hasTargetCanonical1: state.hasTargetCanonical1,
-          hasTargetCanonical2: state.hasTargetCanonical2,
-          hasTargetAbundance1: state.hasTargetAbundance1,
-          hasTargetAbundance2: state.hasTargetAbundance2,
-          termination: state.termination,
-          termEntrie: state.termEntrie,
-          types: state.types,
-          note_plain: state.note_plain,
-          note_ref: state.note_ref,
-          model: state.model,
-        },
-        suggestions: state.suggestions,
-      },
-      D_CONTROLADORES_DE_FLUXO: {
-        showConjugations: state.showConjugations,
-        canonical: state.canonical,
-        loading: state.loading,
-        showButton: state.showButton,
-        isButtonDisabled: state.isButtonDisabled,
-        showSuggestions: state.showSuggestions,
-        showHome: state.showHome,
-        showSobre: state.showSobre,
-        showStatistic: state.showStatistic,
-        showReviewButton: state.showReviewButton,
-        goThrough: state.goThrough,
-        enter: state.enter,
-        progress: state.progress,
-        isDisabled: state.isDisabled,
-        postReq: state.postReq,
-      },
-    };
-
-    console.log(data);
-  }, dependencies);
+  // const dependencies = [state.showConjugations];
+  //
+  // useEffect(() => {
+  //   if (!state.showConjugations) return;
+  //
+  //   const data = {
+  //     A_INPUT: {
+  //       inputReq: state.inputReq,
+  //     },
+  //     B_VALIDAÇÃO_DO_VERBO: {
+  //       result: state.result,
+  //       foundVerb: state.foundVerb,
+  //       similar: state.similar,
+  //       punct: state.punct,
+  //       variations: {
+  //         varHasVariations: state.varHasVariations,
+  //         varProcessedInput: state.varProcessedInput,
+  //         varForcedVerb: state.varForcedVerb,
+  //         varPrefixFounded: state.varPrefixFounded,
+  //         varMatchingAfixo: state.varMatchingAfixo,
+  //         varConector: state.varConector,
+  //         varOriginalInput: state.varOriginalInput,
+  //       },
+  //     },
+  //     C_OUTPUT: {
+  //       conjugations: state.conjugations,
+  //       propsOfVerb: {
+  //         hasTargetCanonical1: state.hasTargetCanonical1,
+  //         hasTargetCanonical2: state.hasTargetCanonical2,
+  //         hasTargetAbundance1: state.hasTargetAbundance1,
+  //         hasTargetAbundance2: state.hasTargetAbundance2,
+  //         termination: state.termination,
+  //         termEntrie: state.termEntrie,
+  //         types: state.types,
+  //         note_plain: state.note_plain,
+  //         note_ref: state.note_ref,
+  //         model: state.model,
+  //       },
+  //       suggestions: state.suggestions,
+  //     },
+  //     D_CONTROLADORES_DE_FLUXO: {
+  //       showConjugations: state.showConjugations,
+  //       canonical: state.canonical,
+  //       loading: state.loading,
+  //       showButton: state.showButton,
+  //       isButtonDisabled: state.isButtonDisabled,
+  //       showSuggestions: state.showSuggestions,
+  //       showHome: state.showHome,
+  //       showSobre: state.showSobre,
+  //       showStatistic: state.showStatistic,
+  //       showReviewButton: state.showReviewButton,
+  //       goThrough: state.goThrough,
+  //       enter: state.enter,
+  //       progress: state.progress,
+  //       isDisabled: state.isDisabled,
+  //       postReq: state.postReq,
+  //     },
+  //   };
+  //
+  //   console.log(data);
+  // }, dependencies);
 
   return {
     state,
