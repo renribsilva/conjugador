@@ -32,7 +32,7 @@ const Index = () => {
   const [eita, setEita] = useState<string>("");
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const { state, setState, handleKeyDown } = useFlowOfReact();
+  const { state, setState, handleKeyDown, processEnter } = useFlowOfReact();
 
   const handleSolicitar = async (inputReq: string) => {
     setTimeout(() => {
@@ -67,13 +67,15 @@ const Index = () => {
     verb: string,
     processedInput: string = verb,
   ) => {
-    setState({
-      ...state,
+    setState((prev) => ({
+      ...prev,
       inputValue: processedInput,
       inputReq: verb,
       goThrough: true,
-      enter: true,
-    });
+      enter: !prev.enter,
+    }));
+
+    void processEnter(processedInput, true);
   };
 
   const handleSobre = () => {
@@ -169,15 +171,6 @@ const Index = () => {
       setAxi(axiExpression[randomIndex]);
     };
 
-    if (inputRef.current) {
-      const enterEvent = new KeyboardEvent("keydown", {
-        bubbles: true,
-        cancelable: true,
-        key: "Enter",
-        code: "Enter",
-      });
-      inputRef.current.dispatchEvent(enterEvent);
-    }
     setTimeout(() => {
       randomAxi();
       randomEita();

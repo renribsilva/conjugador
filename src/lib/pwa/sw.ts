@@ -6,8 +6,7 @@ import type {
 } from "serwist";
 import { Serwist, Strategy } from "serwist";
 import {
-  processVerb,
-  conjugateVerb,
+  resolveVerb,
   getSimilarVerbs,
   getOfflineData,
   type OfflineData,
@@ -56,11 +55,12 @@ async function fetchFallback(
   });
 }
 
-class isValidVerb extends Strategy {
+class resolveVerbStrategy extends Strategy {
   async _handle(request: Request, handler: StrategyHandler) {
     const fallback = {
       originalVerb: null,
       variationVerb: null,
+      conjugation: null,
     };
 
     try {
@@ -77,46 +77,7 @@ class isValidVerb extends Strategy {
       const data = await getCachedOfflineData();
 
       if (data) {
-        const result = await processVerb(verb, data);
-
-        return new Response(JSON.stringify(result), {
-          headers: { "Content-Type": "application/json" },
-          status: 200,
-        });
-      }
-    } catch {
-      return fetchFallback(request, handler, fallback);
-    }
-
-    return fetchFallback(request, handler, fallback);
-  }
-}
-
-class conjVerb extends Strategy {
-  async _handle(request: Request, handler: StrategyHandler) {
-    const fallback = {
-      model: null,
-      only_reflexive: null,
-      multiple_conj: null,
-      canonical1: null,
-      canonical2: null,
-    };
-
-    try {
-      const url = new URL(request.url);
-      const verb = url.searchParams.get("verb");
-
-      if (!verb) {
-        return new Response(JSON.stringify(fallback), {
-          headers: { "Content-Type": "application/json" },
-          status: 200,
-        });
-      }
-
-      const data = await getCachedOfflineData();
-
-      if (data) {
-        const result = await conjugateVerb(verb, data);
+        const result = await resolveVerb(verb, data);
 
         return new Response(JSON.stringify(result), {
           headers: { "Content-Type": "application/json" },
@@ -178,12 +139,8 @@ const serwist = new Serwist({
   navigationPreload: true,
   runtimeCaching: [
     {
-      matcher: ({ url }) => url.pathname.startsWith("/api/isValidVerb"),
-      handler: new isValidVerb(),
-    },
-    {
-      matcher: ({ url }) => url.pathname.startsWith("/api/conjVerb"),
-      handler: new conjVerb(),
+      matcher: ({ url }) => url.pathname.startsWith("/api/resolveVerb"),
+      handler: new resolveVerbStrategy(),
     },
     {
       matcher: ({ url }) => url.pathname.startsWith("/api/similarWords"),

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { processVerb } from "gules";
+import { resolveVerb } from "gules";
 
 export async function GET(request: Request) {
   try {
@@ -16,7 +16,8 @@ export async function GET(request: Request) {
       );
     }
 
-    const result = await processVerb(verb);
+    const result = await resolveVerb(verb);
+
     return NextResponse.json(result, { status: 200 });
   } catch {
     return NextResponse.json(

@@ -10,19 +10,15 @@ export const useFlowOfReact = () => {
 
   useEffect(() => {
     async function warmUpAPI() {
-      const [
-        { isValidVerbByAPI },
-        { conjVerbByAPI },
-        { getSimilarWordsByAPI },
-      ] = await Promise.all([
-        import("../lib/csr/isValidVerbByAPI"),
-        import("../lib/csr/conjVerbByAPI"),
-        import("../lib/csr/getSimilarWordsByAPI"),
-      ]);
-      // dispara sem precisar esperar resposta
-      void isValidVerbByAPI("recomeçar");
-      void conjVerbByAPI("realçar");
+      const [{ resolveVerbByAPI }, { getSimilarWordsByAPI }] =
+        await Promise.all([
+          import("../lib/csr/resolveVerbByAPI"),
+          import("../lib/csr/getSimilarWordsByAPI"),
+        ]);
+
+      void resolveVerbByAPI("recomeçar");
       void getSimilarWordsByAPI("renato");
+
       console.log("Warm-up de API feito");
     }
     setTimeout(() => {
@@ -65,6 +61,7 @@ export const useFlowOfReact = () => {
   const handleKeyDown = async (
     event: React.KeyboardEvent<HTMLInputElement>,
   ) => {
+    const inputValue = state.inputValue;
     if (event.key === "Enter" && state.inputValue !== "") {
       setState((prev) => ({
         ...prev,
@@ -91,7 +88,7 @@ export const useFlowOfReact = () => {
         (event.target as HTMLInputElement).blur();
       }, 0);
       setTimeout(() => {
-        processEnter();
+        processEnter(inputValue, false);
       }, 0);
     }
 
@@ -105,13 +102,15 @@ export const useFlowOfReact = () => {
     return;
   };
 
-  const processEnter = async () => {
-    const { isValidVerbByAPI } = await import("../lib/csr/isValidVerbByAPI");
+  const processEnter = async (
+    inputValue: string,
+    goThrough: boolean,
+  ) => {
+    const { resolveVerbByAPI } = await import("../lib/csr/resolveVerbByAPI");
     const { getSimilarWordsByAPI } =
       await import("../lib/csr/getSimilarWordsByAPI");
-    const { conjVerbByAPI } = await import("../lib/csr/conjVerbByAPI");
 
-    const normalizedInputValue = ni(state.inputValue);
+    const normalizedInputValue = ni(inputValue);
     const suggestions = await getSimilarWordsByAPI(normalizedInputValue);
 
     setState((prev) => ({
@@ -165,7 +164,7 @@ export const useFlowOfReact = () => {
       return;
     }
 
-    const apiResponse = await isValidVerbByAPI(normalizedInputValue);
+    const apiResponse = await resolveVerbByAPI(normalizedInputValue);
     // console.log("resposta de isValidVerbByAPI no flow:", apiResponse)
     const originalVerb = apiResponse.originalVerb;
     const variationVerb = apiResponse.variationVerb;
@@ -308,7 +307,7 @@ export const useFlowOfReact = () => {
 
       updateProgress(50);
 
-      if (similar !== null && !state.goThrough) {
+      if (similar !== null && !goThrough) {
         setState((prev) => ({
           ...prev,
           inputReq: state.inputValue,
@@ -344,10 +343,9 @@ export const useFlowOfReact = () => {
 
       updateProgress(75);
 
-      const conjData = await conjVerbByAPI(varProcessedInput!);
-      // console.log("resposta de conVerbByAPI no flow:", conjData)
-      const propsOfWord = conjData.propOfVerb;
-      const conjugations = conjData.conjugations;
+      const conjData = apiResponse.conjugation;
+      const propsOfWord = conjData!.propOfVerb;
+      const conjugations = conjData!.conjugations;
 
       setState((prev) => ({
         ...prev,
@@ -410,71 +408,72 @@ export const useFlowOfReact = () => {
     return;
   };
 
-  // const dependencies = [state.showConjugations];
+  const dependencies = [state.showConjugations];
 
-  // useEffect(() => {
-  //   if (!state.showConjugations) return;
-  //
-  //   const data = {
-  //     A_INPUT: {
-  //       inputReq: state.inputReq,
-  //     },
-  //     B_VALIDAÇÃO_DO_VERBO: {
-  //       result: state.result,
-  //       foundVerb: state.foundVerb,
-  //       similar: state.similar,
-  //       punct: state.punct,
-  //       variations: {
-  //         varHasVariations: state.varHasVariations,
-  //         varProcessedInput: state.varProcessedInput,
-  //         varForcedVerb: state.varForcedVerb,
-  //         varPrefixFounded: state.varPrefixFounded,
-  //         varMatchingAfixo: state.varMatchingAfixo,
-  //         varConector: state.varConector,
-  //         varOriginalInput: state.varOriginalInput,
-  //       },
-  //     },
-  //     C_OUTPUT: {
-  //       conjugations: state.conjugations,
-  //       propsOfVerb: {
-  //         hasTargetCanonical1: state.hasTargetCanonical1,
-  //         hasTargetCanonical2: state.hasTargetCanonical2,
-  //         hasTargetAbundance1: state.hasTargetAbundance1,
-  //         hasTargetAbundance2: state.hasTargetAbundance2,
-  //         termination: state.termination,
-  //         termEntrie: state.termEntrie,
-  //         types: state.types,
-  //         note_plain: state.note_plain,
-  //         note_ref: state.note_ref,
-  //         model: state.model,
-  //       },
-  //       suggestions: state.suggestions,
-  //     },
-  //     D_CONTROLADORES_DE_FLUXO: {
-  //       showConjugations: state.showConjugations,
-  //       canonical: state.canonical,
-  //       loading: state.loading,
-  //       showButton: state.showButton,
-  //       isButtonDisabled: state.isButtonDisabled,
-  //       showSuggestions: state.showSuggestions,
-  //       showHome: state.showHome,
-  //       showSobre: state.showSobre,
-  //       showStatistic: state.showStatistic,
-  //       showReviewButton: state.showReviewButton,
-  //       goThrough: state.goThrough,
-  //       enter: state.enter,
-  //       progress: state.progress,
-  //       isDisabled: state.isDisabled,
-  //       postReq: state.postReq,
-  //     },
-  //   };
-  //
-  //   console.log(data);
-  // }, dependencies);
+  useEffect(() => {
+    if (!state.showConjugations) return;
+
+    const data = {
+      A_INPUT: {
+        inputReq: state.inputReq,
+      },
+      B_VALIDAÇÃO_DO_VERBO: {
+        result: state.result,
+        foundVerb: state.foundVerb,
+        similar: state.similar,
+        punct: state.punct,
+        variations: {
+          varHasVariations: state.varHasVariations,
+          varProcessedInput: state.varProcessedInput,
+          varForcedVerb: state.varForcedVerb,
+          varPrefixFounded: state.varPrefixFounded,
+          varMatchingAfixo: state.varMatchingAfixo,
+          varConector: state.varConector,
+          varOriginalInput: state.varOriginalInput,
+        },
+      },
+      C_OUTPUT: {
+        conjugations: state.conjugations,
+        propsOfVerb: {
+          hasTargetCanonical1: state.hasTargetCanonical1,
+          hasTargetCanonical2: state.hasTargetCanonical2,
+          hasTargetAbundance1: state.hasTargetAbundance1,
+          hasTargetAbundance2: state.hasTargetAbundance2,
+          termination: state.termination,
+          termEntrie: state.termEntrie,
+          types: state.types,
+          note_plain: state.note_plain,
+          note_ref: state.note_ref,
+          model: state.model,
+        },
+        suggestions: state.suggestions,
+      },
+      D_CONTROLADORES_DE_FLUXO: {
+        showConjugations: state.showConjugations,
+        canonical: state.canonical,
+        loading: state.loading,
+        showButton: state.showButton,
+        isButtonDisabled: state.isButtonDisabled,
+        showSuggestions: state.showSuggestions,
+        showHome: state.showHome,
+        showSobre: state.showSobre,
+        showStatistic: state.showStatistic,
+        showReviewButton: state.showReviewButton,
+        goThrough: state.goThrough,
+        enter: state.enter,
+        progress: state.progress,
+        isDisabled: state.isDisabled,
+        postReq: state.postReq,
+      },
+    };
+
+    console.log(data);
+  }, dependencies);
 
   return {
     state,
     setState,
     handleKeyDown,
+    processEnter
   };
 };
